@@ -1,0 +1,23 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    name: Check the module pins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # Each submodule must come from an allowed owner, and pin a commit that
+      # is on its repository's default branch or tagged there.
+      - name: Check where each pinned commit comes from
+        run: ./scripts/check-pins.sh

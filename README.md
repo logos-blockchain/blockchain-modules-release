@@ -73,9 +73,11 @@ version; clients pick it up on their next catalog refresh.
 ├── submodules/                           # one git submodule per module (you add these)
 ├── scripts/
 │   ├── add-module.sh                     # add a submodule + generate its workflow
-│   └── catalog.sh                        # run the catalog workflows via `gh` (no Actions tab)
+│   ├── catalog.sh                        # run the catalog workflows via `gh` (no Actions tab)
+│   └── check-pins.sh                     # check where each submodule's pinned commit comes from
 └── .github/workflows/
     ├── _release-module.yml               # signing config — the ONE place to edit it
+    ├── checks.yml                        # checks for pull requests and `main`
     ├── release-module.yml.template       # per-module workflow template (don't run; it's a template)
     ├── release-all.yml                   # umbrella; discovers modules from .gitmodules
     ├── rebuild-index.yml                 # rebuilds index.json after each release
@@ -131,6 +133,21 @@ anything is built.
 To change signing or the variant list for the whole catalog, edit
 **`_release-module.yml` only** — the per-module callers and the umbrella
 never need touching.
+
+## Checks
+
+`checks.yml` runs on every pull request, and on every push to `main`.
+
+- **Module pins.** `scripts/check-pins.sh` checks the commit that each
+  submodule pins, which is the code a release builds. The submodule must
+  come from `https://github.com/<owner>/<repo>`, with an owner listed in
+  the script's `ALLOWED_OWNERS`. The commit must be on that repository's
+  default branch, or a tag of that repository must point at it. A tagged
+  commit that isn't on the default branch passes with a warning, followed
+  by the commits and files it adds to that branch, so that a reviewer can
+  check them. `_release-module.yml` runs the same check on the module it
+  releases, before it builds anything. To check a bump you've staged,
+  run `./scripts/check-pins.sh`.
 
 ## Signing
 

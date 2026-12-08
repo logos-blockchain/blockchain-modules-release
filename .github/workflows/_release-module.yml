@@ -63,7 +63,8 @@ jobs:
   check:
     # A release builds the module commit that its branch pins, and only
     # main's pins went through review. Stops a run started from any other
-    # branch before anything is built.
+    # branch, or a module whose pin fails scripts/check-pins.sh, before
+    # anything is built.
     runs-on: ubuntu-latest
     steps:
       - name: Release from main only
@@ -74,6 +75,15 @@ jobs:
             echo "::error::Releases are made from main only, and this run is on $REF."
             exit 1
           fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Check where the module's pinned commit comes from
+        env:
+          MODULE_PATH: ${{ inputs.module_path }}
+        run: ./scripts/check-pins.sh "$MODULE_PATH"
 
   release:
     needs: check
