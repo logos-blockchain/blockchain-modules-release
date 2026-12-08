@@ -77,7 +77,7 @@ version; clients pick it up on their next catalog refresh.
 │   └── check-pins.sh                     # check where each submodule's pinned commit comes from
 └── .github/workflows/
     ├── _release-module.yml               # signing config — the ONE place to edit it
-    ├── checks.yml                        # checks for pull requests and `main`
+    ├── checks.yml                        # checks for pull requests and `main` (pins, zizmor)
     ├── release-module.yml.template       # per-module workflow template (don't run; it's a template)
     ├── release-all.yml                   # umbrella; discovers modules from .gitmodules
     ├── rebuild-index.yml                 # rebuilds index.json after each release
@@ -148,6 +148,8 @@ never need touching.
   check them. `_release-module.yml` runs the same check on the module it
   releases, before it builds anything. To check a bump you've staged,
   run `./scripts/check-pins.sh`.
+- **Workflows.** [zizmor](https://docs.zizmor.sh) checks the workflows
+  for security issues, and fails on any finding.
 
 ## Signing
 
