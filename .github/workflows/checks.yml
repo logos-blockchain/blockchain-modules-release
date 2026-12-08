@@ -18,8 +18,9 @@ jobs:
           persist-credentials: false
 
       # Each submodule must come from an allowed owner, and pin a commit that
-      # is on its repository's default branch or tagged there.
-      - name: Check where each pinned commit comes from
+      # is on its repository's default branch or tagged there, with a plain name
+      # and version in its metadata.json.
+      - name: Check each module's pinned commit
         run: ./scripts/check-pins.sh
 
   zizmor:

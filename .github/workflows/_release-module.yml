@@ -80,7 +80,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check where the module's pinned commit comes from
+      - name: Check the module's pinned commit
         env:
           MODULE_PATH: ${{ inputs.module_path }}
         run: ./scripts/check-pins.sh "$MODULE_PATH"

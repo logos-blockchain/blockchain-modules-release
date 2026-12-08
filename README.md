@@ -74,7 +74,7 @@ version; clients pick it up on their next catalog refresh.
 ├── scripts/
 │   ├── add-module.sh                     # add a submodule + generate its workflow
 │   ├── catalog.sh                        # run the catalog workflows via `gh` (no Actions tab)
-│   └── check-pins.sh                     # check where each submodule's pinned commit comes from
+│   └── check-pins.sh                     # check each module's pinned commit
 └── .github/workflows/
     ├── _release-module.yml               # signing config — the ONE place to edit it
     ├── checks.yml                        # checks for pull requests and `main` (pins, zizmor)
@@ -145,7 +145,10 @@ never need touching.
   default branch, or a tag of that repository must point at it. A tagged
   commit that isn't on the default branch passes with a warning, followed
   by the commits and files it adds to that branch, so that a reviewer can
-  check them. `_release-module.yml` runs the same check on the module it
+  check them. The module's `metadata.json` must give a name made only of
+  letters, digits, `.`, `_` and `-`, and a version that may also hold
+  `+`, since the release action puts both into its shell scripts as they
+  are. `_release-module.yml` runs the same check on the module it
   releases, before it builds anything. To check a bump you've staged,
   run `./scripts/check-pins.sh`.
 - **Workflows.** [zizmor](https://docs.zizmor.sh) checks the workflows

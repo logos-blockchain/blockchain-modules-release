@@ -8,6 +8,9 @@
 #     that repository must point at it. A tagged commit that isn't on the
 #     default branch passes with a warning, followed by the commits and files
 #     it adds to that branch, which may not have been reviewed there.
+#   - The commit's metadata.json must be a file, with a plain name and
+#     version: the release action puts both into its shell scripts as they
+#     are.
 #
 # The pins are read from the index, so a bump that is staged but not yet
 # committed is checked too.
@@ -100,6 +103,28 @@ for path in "${paths[@]}"; do
   if ! git -C "$clone" cat-file -e "${commit}^{commit}" 2>/dev/null; then
     fail "$path pins $commit, which is on no branch or tag of $url."
     continue
+  fi
+
+  # The name may only hold letters, digits, '.', '_' and '-', the version
+  # '+' too, and both must start with a letter or digit. Neither is printed,
+  # since either may be anything.
+  meta_mode=""
+  read -r meta_mode _ < <(git -C "$clone" ls-tree "$commit" -- metadata.json) || true
+  if [ "$meta_mode" != 100644 ] && [ "$meta_mode" != 100755 ]; then
+    fail "$path has no metadata.json file at $commit."
+  elif ! git -C "$clone" cat-file blob "$commit:metadata.json" >"$work/metadata.json"; then
+    fail "Couldn't read the metadata.json of $path at $commit."
+  elif ! jq -e 'type == "object"' "$work/metadata.json" >/dev/null 2>&1; then
+    fail "The metadata.json of $path at $commit isn't a JSON object."
+  else
+    module_name="$(jq -r '.name | strings' "$work/metadata.json" 2>/dev/null)" || module_name=""
+    version="$(jq -r '.version | strings' "$work/metadata.json" 2>/dev/null)" || version=""
+    if ! [[ "$module_name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+      fail "The name in the metadata.json of $path at $commit isn't a plain string."
+    fi
+    if ! [[ "$version" =~ ^[A-Za-z0-9][A-Za-z0-9.+_-]*$ ]]; then
+      fail "The version in the metadata.json of $path at $commit isn't a plain string."
+    fi
   fi
 
   if git -C "$clone" merge-base --is-ancestor "$commit" "$default"; then
