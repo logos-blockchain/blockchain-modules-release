@@ -123,6 +123,11 @@ create, update or delete releases ask for `contents: write`, which they
 must declare because a forked repo's default `GITHUB_TOKEN` is
 read-only.
 
+Releases run from `main` only. A release builds the module commits that
+its branch pins, and only `main`'s pins went through review, so
+`_release-module.yml` stops a run started from any other branch before
+anything is built.
+
 To change signing or the variant list for the whole catalog, edit
 **`_release-module.yml` only** — the per-module callers and the umbrella
 never need touching.

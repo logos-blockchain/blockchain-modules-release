@@ -60,7 +60,23 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    # A release builds the module commit that its branch pins, and only
+    # main's pins went through review. Stops a run started from any other
+    # branch before anything is built.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release from main only
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != refs/heads/main ]; then
+            echo "::error::Releases are made from main only, and this run is on $REF."
+            exit 1
+          fi
+
   release:
+    needs: check
     # Creates the module's release, uploads its assets and, on a forced
     # rebuild, moves its tag.
     permissions:
