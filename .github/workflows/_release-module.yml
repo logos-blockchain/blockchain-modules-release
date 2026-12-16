@@ -60,7 +60,33 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    # A release builds the module commit that its branch pins, and only
+    # main's pins went through review. Stops a run started from any other
+    # branch, or a module whose pin fails scripts/check-pins.sh, before
+    # anything is built.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release from main only
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != refs/heads/main ]; then
+            echo "::error::Releases are made from main only, and this run is on $REF."
+            exit 1
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Check the module's pinned commit
+        env:
+          MODULE_PATH: ${{ inputs.module_path }}
+        run: ./scripts/check-pins.sh "$MODULE_PATH"
+
   release:
+    needs: check
     # Creates the module's release, uploads its assets and, on a forced
     # rebuild, moves its tag.
     permissions:
